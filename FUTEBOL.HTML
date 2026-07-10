@@ -1,0 +1,541 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Estádio de Giz: A Última Preleção</title>
+    <style>
+        @import url('https://fonts.googleapis.com/css2?family=Cinzel:wght@700&family=Lora:ital,wght=0,400;0,700;1,400&display=swap');
+
+        body {
+            font-family: 'Lora', serif;
+            background-color: #030712;
+            color: #f3f4f6;
+            margin: 0;
+            padding: 20px;
+            display: flex;
+            justify-content: center;
+        }
+
+        .livro {
+            background-color: #0b1329;
+            max-width: 750px;
+            width: 100%;
+            border: 2px solid #fbbf24;
+            border-radius: 20px;
+            box-shadow: 0 25px 60px rgba(0, 0, 0, 0.9), inset 0 0 20px rgba(251, 191, 36, 0.05);
+            overflow: hidden;
+        }
+
+        /* BARRA DE STATUS */
+        .status-bar {
+            display: flex;
+            justify-content: space-between;
+            background: #020617;
+            padding: 16px 24px;
+            border-bottom: 2px solid #1e293b;
+            font-family: 'Cinzel', serif;
+            color: #fff;
+            font-size: 0.95rem;
+            letter-spacing: 1px;
+        }
+
+        /* PAINEL DE ILUSTRAÇÕES (SVG PURA) */
+        .painel-visual {
+            width: 100%;
+            height: 300px;
+            background: radial-gradient(circle at 50% 10%, #112240 0%, #020617 90%);
+            border-bottom: 2px solid #fbbf24;
+            display: flex;
+            justify-content: center;
+            align-items: center;
+            position: relative;
+        }
+
+        .painel-visual svg {
+            width: 100%;
+            height: 100%;
+            max-height: 280px;
+        }
+
+        /* ÁREA DO ÍCONE E CABEÇALHO */
+        .header-jogo {
+            text-align: center;
+            margin-top: 30px;
+            margin-bottom: 10px;
+        }
+
+        .icone-svg {
+            filter: drop-shadow(0 4px 12px rgba(251, 191, 36, 0.2));
+            transition: transform 0.3s ease;
+        }
+
+        .icone-svg:hover {
+            transform: scale(1.05) rotate(2deg);
+        }
+
+        /* CONTEÚDO */
+        .conteudo {
+            padding: 0 40px 40px 40px;
+            transition: opacity 0.25s ease-in-out;
+        }
+
+        h1 {
+            font-family: 'Cinzel', serif;
+            color: #fbbf24;
+            text-align: center;
+            font-size: 2.2rem;
+            margin-top: 15px;
+            margin-bottom: 5px;
+            text-shadow: 0 4px 10px rgba(0,0,0,0.5);
+        }
+
+        .subtitulo {
+            font-family: 'Cinzel', serif;
+            color: #9ca3af;
+            text-align: center;
+            font-size: 0.95rem;
+            letter-spacing: 2px;
+            margin-bottom: 30px;
+            text-transform: uppercase;
+        }
+
+        p {
+            font-size: 1.25rem;
+            line-height: 1.85;
+            color: #e5e7eb;
+            margin-bottom: 35px;
+        }
+
+        /* PAINEL DO DADO ESTILIZADO */
+        .rolagem-dado {
+            background: #1e293b;
+            border-left: 5px solid #fbbf24;
+            padding: 18px;
+            margin-bottom: 30px;
+            font-style: italic;
+            display: none;
+            border-radius: 4px 12px 12px 4px;
+            box-shadow: inset 0 2px 8px rgba(0,0,0,0.4);
+        }
+
+        .status-dado {
+            color: #fbbf24;
+            font-weight: bold;
+            font-size: 1.3rem;
+        }
+
+        /* BOTÕES DE DECISÃO */
+        .escolhas {
+            display: flex;
+            flex-direction: column;
+            gap: 15px;
+        }
+
+        button {
+            font-family: 'Cinzel', serif;
+            background-color: #111827;
+            color: #f9fafb;
+            border: 1px solid #4b5563;
+            padding: 20px;
+            font-size: 1.05rem;
+            cursor: pointer;
+            border-radius: 10px;
+            text-align: left;
+            transition: all 0.25s ease;
+            box-shadow: 0 4px 6px rgba(0,0,0,0.2);
+        }
+
+        button:hover {
+            background-color: #fbbf24;
+            color: #020617;
+            border-color: #fff;
+            box-shadow: 0 0 25px rgba(251, 191, 36, 0.5);
+            font-weight: bold;
+            transform: translateY(-2px);
+        }
+
+        button:disabled {
+            background-color: #1f2937;
+            color: #4b5563;
+            border-color: #111827;
+            cursor: not-allowed;
+            transform: none;
+            box-shadow: none;
+        }
+
+        .dificuldade {
+            float: right;
+            font-size: 0.85rem;
+            color: #9ca3af;
+            background: rgba(255,255,255,0.05);
+            padding: 3px 8px;
+            border-radius: 4px;
+        }
+        button:hover .dificuldade { color: #020617; background: rgba(0,0,0,0.1); }
+    </style>
+</head>
+<body>
+
+<div class="livro">
+    <div class="status-bar">
+        <div>Energia: <span id="status-energia">100%</span> ⚡</div>
+        <div>Foco: <span id="status-foco">Equilibrado</span> 🎯</div>
+        <div>Fase: <span id="status-fase">Vestiário</span> 🏟️</div>
+    </div>
+
+    <div class="painel-visual" id="painel-ilustracao"></div>
+
+    <div class="header-jogo">
+        <!-- Ícone Oficial Escudo & Dado RPG -->
+        <svg class="icone-svg" width="70" height="70" viewBox="0 0 100 100" xmlns="http://www.w3.org/2000/svg">
+            <path d="M 10,10 L 90,10 L 80,70 L 50,95 L 20,70 Z" fill="#020617" stroke="#fbbf24" stroke-width="4"/>
+            <path d="M 50,10 L 50,95" stroke="#fbbf24" stroke-width="1" opacity="0.2"/>
+            <polygon points="50,25 75,38 75,65 50,78 25,65 25,38" fill="#fbbf24" stroke="#020617" stroke-width="2"/>
+            <polygon points="50,32 53,40 62,40 55,45 57,53 50,48 43,53 45,45 38,40 47,40" fill="#020617"/>
+        </svg>
+        <h1 id="titulo">Estádio de Giz</h1>
+        <div class="subtitulo" id="subtitulo-sub">A Última Preleção</div>
+    </div>
+
+    <div class="conteudo" id="bloco-conteudo">
+        <div class="rolagem-dado" id="feedback-dado"></div>
+        <p id="texto-historia">História carregando...</p>
+        <div class="escolhas" id="botoes-escolha"></div>
+    </div>
+</div>
+
+<script>
+    // PALETA DE ARTES REUTILIZÁVEIS E CORRIGIDAS
+    const artesSVG = {
+        vestiario: `<svg viewBox="0 0 500 250" xmlns="http://www.w3.org/2000/svg"><rect width="500" height="250" fill="#091124"/><rect x="150" y="30" width="200" height="150" rx="10" fill="#1e293b" stroke="#475569" stroke-width="3"/><line x1="250" y1="30" x2="250" y2="180" stroke="#475569" stroke-width="1" stroke-dasharray="5,5"/><circle cx="190" cy="70" r="8" fill="none" stroke="#ef4444" stroke-width="3"/><circle cx="210" cy="130" r="8" fill="none" stroke="#ef4444" stroke-width="3"/><path d="M 290,65 L 305,75 M 305,65 L 290,75" stroke="#3b82f6" stroke-width="3"/><path d="M 310,120 L 325,130 M 325,120 L 310,130" stroke="#3b82f6" stroke-width="3"/><path d="M 195,75 Q 230,100 285,120" fill="none" stroke="#fbbf24" stroke-width="2" stroke-dasharray="4,4"/><polygon points="285,120 278,115 282,124" fill="#fbbf24"/><rect x="40" y="210" width="420" height="15" fill="#475569" rx="3"/></svg>`,
+        
+        campo_dia: `<svg viewBox="0 0 500 250" xmlns="http://www.w3.org/2000/svg"><rect width="500" height="140" fill="#1e3a8a"/><rect y="140" width="500" height="110" fill="#15803d"/><path d="M 0,140 L 500,140" stroke="#fff" stroke-width="2"/><ellipse cx="250" cy="140" rx="70" ry="25" fill="none" stroke="rgba(255,255,255,0.5)" stroke-width="2"/><circle cx="250" cy="140" r="4" fill="#fff"/></svg>`,
+        
+        estadio_chuva: `<svg viewBox="0 0 500 250" xmlns="http://www.w3.org/2000/svg"><rect width="500" height="140" fill="#0f172a"/><rect y="140" width="500" height="110" fill="#052e16"/><path d="M 0,140 L 500,140" stroke="#475569" stroke-width="2"/><line x1="50" y1="10" x2="30" y2="70" stroke="rgba(255,255,255,0.15)" stroke-width="1"/><line x1="200" y1="30" x2="180" y2="90" stroke="rgba(255,255,255,0.15)" stroke-width="1"/><line x1="380" y1="20" x2="360" y2="80" stroke="rgba(255,255,255,0.15)" stroke-width="1"/></svg>`,
+
+        goleiro_trave: `<svg viewBox="0 0 500 250" xmlns="http://www.w3.org/2000/svg"><rect width="500" height="250" fill="#06121e"/><rect y="160" width="500" height="90" fill="#052e16"/><path d="M 80,180 L 80,60 L 420,60 L 420,180" fill="none" stroke="#f8fafc" stroke-width="6"/><circle cx="250" cy="90" r="12" fill="#f97316"/><line x1="250" y1="102" x2="250" y2="150" stroke="#f97316" stroke-width="6"/><line x1="250" y1="115" x2="210" y2="90" stroke="#f97316" stroke-width="5"/><line x1="250" y1="115" x2="290" y2="90" stroke="#f97316" stroke-width="5"/></svg>`,
+
+        penalties: `<svg viewBox="0 0 500 250" xmlns="http://www.w3.org/2000/svg"><rect width="500" height="250" fill="#020617"/><rect y="120" width="500" height="130" fill="#14532d"/><circle cx="250" cy="210" r="18" fill="#fff" stroke="#000" stroke-width="2"/><polygon points="250,195 260,205 255,218 245,218 240,205" fill="#111827"/></svg>`,
+
+        trofeu_campeao: `<svg viewBox="0 0 500 250" xmlns="http://www.w3.org/2000/svg"><rect width="500" height="250" fill="#0b1329"/><circle cx="250" cy="120" r="80" fill="#fbbf24" opacity="0.15"/><path d="M 200,60 L 300,60 L 280,140 L 220,140 Z" fill="#fbbf24" stroke="#d97706" stroke-width="3"/><rect x="180" y="190" width="140" height="25" rx="4" fill="#1e293b"/></svg>`,
+
+        derrota_fim: `<svg viewBox="0 0 500 250" xmlns="http://www.w3.org/2000/svg"><rect width="500" height="250" fill="#111827"/><text x="210" y="130" fill="#ef4444" font-family="sans-serif" font-size="50" font-weight="bold">FIM</text></svg>`
+    };
+
+    const historia = {
+        // --- FASE 1: VESTIÁRIO ---
+        inicio: {
+            titulo: "Estádio de Giz",
+            subtitulo: "A Palestra Inicial 📋",
+            fase: "Vestiário 📋",
+            arte: artesSVG.vestiario,
+            texto: "O vestiário cheira a arnica e tensão. É a grande final. O técnico bate no quadro: 'Eles marcam sob pressão. Nosso camisa 10 dita o ritmo.' Qual será a sua mentalidade estratégica para os primeiros 45 minutos?",
+            escolhas: [
+                { texto: "Cadenciar o jogo e focar nos passes curtos", destino: "f1_cadencia", foco: "Cérebro 🧠", energiaGasta: 10, dif: 0 },
+                { texto: "Jogar em velocidade total explorando as pontas", destino: "f1_velocidade", foco: "Motorzinho ⚡", energiaGasta: 25, dif: 0 }
+            ]
+        },
+
+        // --- FASE 2: PRIMEIRO TEMPO ---
+        f1_cadencia: {
+            titulo: "Controle de Linhas",
+            subtitulo: "1º Tempo ⏱️",
+            fase: "1º Tempo ⏱️",
+            arte: artesSVG.campo_dia,
+            texto: "O jogo começa truncado. Você dita o ritmo no meio-campo, trocando passes de pé em pé. Aos 30 minutos, o volante deles avança agressivamente para te desarmar. Você vê uma brecha.",
+            escolhas: [
+                { texto: "Dar um drible de corpo elegante", destinoSucesso: "f1_sucesso_cadencia", destinoFalha: "f1_falha_desarmado", energiaGasta: 10, dif: 3 },
+                { texto: "Dar um passe de primeira de calcanhar", destinoSucesso: "f1_sucesso_cadencia", destinoFalha: "f1_falha_interceptado", energiaGasta: 5, dif: 4 }
+            ]
+        },
+        f1_velocidade: {
+            titulo: "Corrida Eletrizante",
+            subtitulo: "1º Tempo ⏱️",
+            fase: "1º Tempo ⏱️",
+            arte: artesSVG.campo_dia,
+            texto: "O time joga em transição ultra rápida! Você recebe em profundidade e arranca pela ponta esquerda. O lateral-direito deles tenta te dar uma chegada firme de ombro.",
+            escolhas: [
+                { texto: "Usar força física e explodir na aceleração", destinoSucesso: "f1_sucesso_velocidade", destinoFalha: "f1_falha_lesao", energiaGasta: 20, dif: 4 },
+                { texto: "Cortar para dentro em velocidade reduzindo o impacto", destinoSucesso: "f1_sucesso_velocidade", destinoFalha: "f1_falha_desarmado", energiaGasta: 10, dif: 3 }
+            ]
+        },
+
+        // RESULTADOS DO PRIMEIRO TEMPO
+        f1_sucesso_cadencia: {
+            titulo: "Placar Aberto!",
+            subtitulo: "Intervalo ☕",
+            fase: "Intervalo ☕",
+            arte: artesSVG.vestiario,
+            texto: "Sua jogada cerebral desmantelou a zaga! Você achou o centroavante que só empurrou pras redes. 1x0! No vestiário, o técnico elogia sua energia poupada. Mas lá fora... começou uma tempestade torrencial.",
+            escolhas: [{ texto: "Subir para o 2º tempo sob a chuva", destino: "f2_chuva_vantagem", dif: 0 }]
+        },
+        f1_sucesso_velocidade: {
+            titulo: "Guerreiro Veloz",
+            subtitulo: "Intervalo ☕",
+            fase: "Intervalo ☕",
+            arte: artesSVG.vestiario,
+            texto: "Você deixou o lateral na saudade e cruzou na medida para o gol! 1x0! No entanto, suas pernas estão queimando pelo esforço físico extremo. Para piorar, desaba um dilúvio sobre o estádio.",
+            escolhas: [{ texto: "Subir para o 2º tempo exausto", destino: "f2_chuva_vantagem", dif: 0 }]
+        },
+        f1_falha_desarmado: {
+            titulo: "Castigo no Contra-Ataque",
+            subtitulo: "Intervalo ☕",
+            fase: "Intervalo ☕",
+            arte: artesSVG.vestiario,
+            texto: "Você perdeu a bola no meio. O rival armou um contragolpe fulminante e balançou as redes. 0x1. O técnico está furioso no intervalo: 'Precisamos virar isso sob esse temporal!'",
+            escolhas: [{ texto: "Ir para o tudo ou nada no 2º tempo", destino: "f2_chuva_desvantagem", dif: 0 }]
+        },
+        f1_falha_interceptado: {
+            titulo: "Erro de Passe Fatal",
+            subtitulo: "Intervalo ☕",
+            fase: "Intervalo ☕",
+            arte: artesSVG.vestiario,
+            texto: "O passe interceptado gerou pressão total. Seguramos o 0x0, mas o desgaste mental foi enorme. O gramado agora está completamente alagado e pesado para a etapa final.",
+            escolhas: [{ texto: "Voltar para o pântano do gramado", destino: "f2_chuva_empate", dif: 0 }]
+        },
+        f1_falha_lesao: {
+            titulo: "Entrada Violenta",
+            subtitulo: "Fim de Linha 🏥",
+            fase: "Departamento Médico 🏥",
+            arte: artesSVG.derrota_fim,
+            texto: "O choque foi forte demais. Seu tornozelo vira e você é obrigado a ser substituído ainda no primeiro tempo. Do banco, você vê seu time perder o rumo e a taça.",
+            escolhas: [{ texto: "Recomeçar Carreira 🔄", destino: "inicio", dif: 0 }]
+        },
+
+        // --- FASE 3: SEGUNDO TEMPO ---
+        f2_chuva_vantagem: {
+            titulo: "Segurando o Resultado",
+            subtitulo: "2º Tempo ⛈️",
+            fase: "2º Tempo ⛈️",
+            arte: artesSVG.estadio_chuva,
+            texto: "Estamos vencendo por 1x0, mas a bola não rola direito nas poças. O rival vem com pressão total. Aos 75 minutos, a bola sobra viva na nossa grande área. Você precisa afastar!",
+            escolhas: [
+                { texto: "Dar um banzé de bico para longe", destinoSucesso: "f3_minuto_final_vencendo", destinoFalha: "f2_empate_cedido", energiaGasta: 10, dif: 2 },
+                { texto: "Tentar sair jogando bonito por baixo", destinoSucesso: "f3_minuto_final_vencendo", destinoFalha: "f2_falha_entregou_gol", energiaGasta: 15, dif: 5 }
+            ]
+        },
+        f2_chuva_empate: {
+            titulo: "Guerra Cega",
+            subtitulo: "2º Tempo ⛈️",
+            fase: "2º Tempo ⛈️",
+            arte: artesSVG.estadio_chuva,
+            texto: "O placar segue 0x0. O cansaço cobra o preço e o campo virou uma lama só. Você recebe na intermediária aos 80 minutos. É a chance de armar o último ataque.",
+            escolhas: [
+                { texto: "Arriscar um chute de longa distância", destinoSucesso: "f3_gol_heroico", destinoFalha: "f3_penaltis_direto", energiaGasta: 15, dif: 5 },
+                { texto: "Fazer o pivô e abrir para o ala", destinoSucesso: "f3_ataque_perigoso", destinoFalha: "f3_penaltis_direto", energiaGasta: 10, dif: 3 }
+            ]
+        },
+        f2_chuva_desvantagem: {
+            titulo: "Atrás do Prejuízo",
+            subtitulo: "2º Tempo ⛈️",
+            fase: "2º Tempo ⛈️",
+            arte: artesSVG.estadio_chuva,
+            texto: "Estamos correndo atrás do placar. O relógio voa. Minuto 83. Você precisa cavar uma falta ou inventar um milagre na base da raça.",
+            escolhas: [
+                { texto: "Infiltrar na área a dribles na lama", destinoSucesso: "f3_penalti_cavadinho", destinoFalha: "derrota_tempo_esgotado", energiaGasta: 20, dif: 5 },
+                { texto: "Alçar a bola alta buscando o chuveirinho", destinoSucesso: "f3_empate_heroico", destinoFalha: "derrota_tempo_esgotado", energiaGasta: 10, dif: 4 }
+            ]
+        },
+
+        // DESDOBRAMENTOS DO SEGUNDO TEMPO
+        f2_empate_cedido: {
+            titulo: "Balde de Água Fria",
+            subtitulo: "Acréscimos ⛈️",
+            fase: "2º Tempo ⛈️",
+            arte: artesSVG.estadio_chuva,
+            texto: "Seu corte parou numa poça d'água. O atacante deles roubou e fuzilou. Empate aos 88 minutos: 1x1! O jogo vai se encaminhar para a temida decisão por pênaltis.",
+            escolhas: [{ texto: "Preparar a mente para os Pênaltis", destino: "f4_penaltis_inicio", dif: 0 }]
+        },
+        f2_falha_entregou_gol: {
+            titulo: "Tragédia no Lamacal",
+            subtitulo: "Fim de Jogo 💔",
+            fase: "Fim de Jogo 💔",
+            arte: artesSVG.derrota_fim,
+            texto: "Você escorregou feio tentando o drible na defesa. O atacante roubou e fez o gol da virada deles: 1x2. O juiz apita logo em seguida. Fim do sonho.",
+            escolhas: [{ texto: "Tentar Novamente 🔄", destino: "inicio", dif: 0 }]
+        },
+        f3_minuto_final_vencendo: {
+            titulo: "A Trinchera Final",
+            subtitulo: "Minuto 90 ⏱️",
+            fase: "Minuto 90 ⏱️",
+            arte: artesSVG.goleiro_trave,
+            texto: "Placar 1x0! Falta um minuto de acréscimo. O rival tem um escanteio e até o goleiro deles foi para a nossa área. A bola é alçada!",
+            escolhas: [
+                { texto: "Subir com os punhos e ajudar a zaga", destinoSucesso: "vitoria_campeao_epico", destinoFalha: "f2_empate_cedido", energiaGasta: 10, dif: 3 }
+            ]
+        },
+        f3_gol_heroico: {
+            titulo: "O Chute do Século!",
+            subtitulo: "Glória Absoluta 🏆",
+            fase: "Fim de Jogo 🏆",
+            arte: artesSVG.trofeu_campeao,
+            texto: "Você soltou uma bomba! A bola pegou um efeito incrível por conta do vento, bateu na trave e entrou! GOL DA VITÓRIA NO APITO FINAL! 1x0! VOCÊS SÃO CAMPEÕES!",
+            escolhas: [{ texto: "Jogar Novamente 🔄", destino: "inicio", dif: 0 }]
+        },
+        f3_ataque_perigoso: {
+            titulo: "O Cruzamento Volta",
+            subtitulo: "Grande Área 🎯",
+            fase: "Grande Área 🎯",
+            arte: artesSVG.goleiro_trave,
+            texto: "O ala recebeu seu passe e cruzou rasteiro para trás. A bola passa por todo mundo e se oferece limpa para a sua perna boa na marca do pênalti!",
+            escolhas: [
+                { texto: "Chutar colocado tirando do goleiro", destinoSucesso: "vitoria_campeao_epico", destinoFalha: "derrota_trave", energiaGasta: 5, dif: 3 }
+            ]
+        },
+        f3_empate_heroico: {
+            titulo: "Empate Milagroso!",
+            subtitulo: "Acréscimos ⛈️",
+            fase: "Acréscimos ⛈️",
+            arte: artesSVG.estadio_chuva,
+            texto: "O zagueirão desviou seu cruzamento e ela entrou! Empatamos em 1x1 no último suspiro! O juiz encerra o tempo normal. A taça será decidida na marca da cal.",
+            escolhas: [{ texto: "Ir para a Decisão por Pênaltis", destino: "f4_penaltis_inicio", dif: 0 }]
+        },
+        f3_penalti_cavadinho: {
+            titulo: "Pênalti Salvador!",
+            subtitulo: "Acréscimos 🎯",
+            fase: "Acréscimos 🎯",
+            arte: artesSVG.penalties,
+            texto: "Você limpou o zagueiro e ele te derrubou! Pênalti claro! É o último lance do jogo com o placar em desvantagem.",
+            escolhas: [
+                { texto: "Bater firme no canto de segurança", destinoSucesso: "f3_empate_heroico", destinoFalha: "derrota_goleiro_pegou", dif: 3 }
+            ]
+        },
+        f3_penaltis_direto: {
+            titulo: "Fim do Tempo Normal",
+            subtitulo: "Pênaltis 🎯",
+            fase: "Pênaltis 🎯",
+            arte: artesSVG.penalties,
+            texto: "O zero não saiu do placar. O cansaço é brutal e o estresse é gigante. Os times se reúnem no círculo central. É hora das penalidades.",
+            escolhas: [{ texto: "Iniciar Cobranças", destino: "f4_penaltis_inicio", dif: 0 }]
+        },
+
+        // --- FASE 4: DECISÃO POR PÊNALTIS ---
+        f4_penaltis_inicio: {
+            titulo: "A Última Cobrança",
+            subtitulo: "Pênaltis Cruciais 🎯",
+            fase: "Pênaltis Cruciais 🎯",
+            arte: artesSVG.penalties,
+            texto: "A série está em 4x4. Se você marcar, o seu clube leva a taça. O goleiro deles é um gigante especialista em penalidades e está te encarando fixamente.",
+            escolhas: [
+                { texto: "Deslocar o goleiro com Paradinha", destinoSucesso: "vitoria_campeao_epico", destinoFalha: "derrota_penalti_perdido", energiaGasta: 5, dif: 4 },
+                { texto: "Chutar com força máxima no meio do gol", destinoSucesso: "vitoria_campeao_epico", destinoFalha: "derrota_penalti_perdido", energiaGasta: 5, dif: 3 }
+            ]
+        },
+
+        // --- TELAS FINAIS ---
+        vitoria_campeao_epico: {
+            titulo: "Glória Eterna!",
+            subtitulo: "CAMPEÃO! 🏆",
+            fase: "CAMPEÃO! 🏆",
+            arte: artesSVG.trofeu_campeao,
+            texto: "A REDE BALANÇA! O estádio explode em um som ensurdecedor! Você corre de braços abertos em direção à torcida sob a chuva mitológica. Você gravou seu nome na história do futebol mundial como o herói do título!",
+            escolhas: [{ texto: "Jogar Nova Temporada 🔄", destino: "inicio", dif: 0 }]
+        },
+        derrota_tempo_esgotado: { title: "Apito Final Cruel", subtitulo: "Vice-Campeão 🥈", fase: "Vice-Campeão 🥈", arte: artesSVG.derrota_fim, texto: "A zaga deles cortou o lance e o árbitro encerrou a partida. Você cai de joelhos no gramado encharcado vendo a festa do rival. Hoje não foi o seu dia.", escolher: [], escolhas: [{ texto: "Tentar Novamente 🔄", destino: "inicio", dif: 0 }] },
+        derrota_trave: { title: "Na Trave!", subtitulo: "Fim de Jogo 💔", fase: "Fim de Jogo 💔", arte: artesSVG.derrota_fim, texto: "Seu chute caprichoso tira o goleiro, bate na parte interna da trave e teimosamente corre por cima da linha sem entrar. A zaga afasta e o juiz encerra. Perderam.", escolhas: [{ texto: "Tentar Novamente 🔄", destino: "inicio", dif: 0 }] },
+        derrota_goleiro_pegou: { title: "Goleiro Muralha", subtitulo: "Fim de Jogo 💔", fase: "Fim de Jogo 💔", arte: artesSVG.goleiro_trave, texto: "O arqueiro rival adivinhou o canto e segurou a bola firme. Ele sai jogando rápido e o juiz encerra a partida. O choro toma conta do vestiário.", escolhas: [{ texto: "Tentar Novamente 🔄", destino: "inicio", dif: 0 }] },
+        derrota_penalti_perdido: { title: "O Drama da Cal", subtitulo: "Vice-Campeão 🥈", fase: "Vice-Campeão 🥈", arte: artesSVG.derrota_fim, texto: "Você chuta para fora! A bola isola por cima do travessão. O rival converte o pênalti seguinte e fatura o troféu. O silêncio no vestiário diz tudo.", escolhas: [{ texto: "Tentar Novamente 🔄", destino: "inicio", dif: 0 }] }
+    };
+
+    // ELEMENTOS DO DOM
+    const tituloEl = document.getElementById('titulo');
+    const subtituloEl = document.getElementById('subtitulo-sub');
+    const painelIlustracaoEl = document.getElementById('painel-ilustracao');
+    const textoEl = document.getElementById('texto-historia');
+    const botoesEl = document.getElementById('botoes-escolha');
+    const feedbackDadoEl = document.getElementById('feedback-dado');
+    const energiaEl = document.getElementById('status-energia');
+    const focoEl = document.getElementById('status-foco');
+    const faseEl = document.getElementById('status-fase');
+    const conteudoBloco = document.getElementById('bloco-conteudo');
+
+    let energiaAtual = 100;
+
+    function rolarDado(dificuldade) {
+        const penalidadeCansaco = energiaAtual < 50 ? 1 : 0;
+        const resultado = Math.floor(Math.random() * 6) + 1;
+        return { 
+            resultado, 
+            sucesso: resultado >= (dificuldade + penalidadeCansaco),
+            penalizado: penalidadeCansaco > 0
+        };
+    }
+
+    function carregarCena(idCena) {
+        const cena = historia[idCena];
+        feedbackDadoEl.style.display = 'none';
+
+        if (idCena === 'inicio') {
+            energiaAtual = 100;
+            focoEl.innerText = "Equilibrado";
+        }
+
+        if (cena.foco) focoEl.innerText = cena.foco;
+        if (cena.energiaGasta) energiaAtual = Math.max(0, energiaAtual - cena.energiaGasta);
+        
+        energiaEl.innerText = energiaAtual + '%';
+        faseEl.innerText = cena.fase;
+
+        conteudoBloco.style.opacity = '0';
+        
+        setTimeout(() => {
+            tituloEl.innerText = cena.titulo;
+            subtituloEl.innerText = cena.subtitulo || "A Última Preleção";
+            painelIlustracaoEl.innerHTML = cena.arte;
+            textoEl.innerText = cena.texto;
+            
+            botoesEl.innerHTML = '';
+
+            cena.escolhas.forEach(escolha => {
+                const btn = document.createElement('button');
+                const extraDif = energiaAtual < 50 && escolha.dif > 0 ? " + Cansaço 🥵" : "";
+                let txtDif = escolha.dif > 0 ? `<span class="dificuldade">[DADO 🎲 ${escolha.dif}+${extraDif}]</span>` : '';
+                btn.innerHTML = `${escolha.texto} ${txtDif}`;
+                btn.onclick = () => fazerEscolha(escolha);
+                botoesEl.appendChild(btn);
+            });
+
+            conteudoBloco.style.opacity = '1';
+        }, 150);
+    }
+
+    function fazerEscolha(escolha) {
+        if (!escolha.dif || escolha.dif === 0) {
+            carregarCena(escolha.destino);
+            return;
+        }
+
+        const botoes = document.querySelectorAll('button');
+        botoes.forEach(b => b.disabled = true);
+
+        const rolagem = rolarDado(escolha.dif);
+        
+        feedbackDadoEl.style.display = 'block';
+        feedbackDadoEl.innerHTML = `Executando lance tático... ` + (rolagem.penalizado ? `<b>(Penalidade por exaustão aplicada!)</b>` : "");
+
+        setTimeout(() => {
+            let msg = `O dado caiu em: <span class="status-dado">${rolagem.resultado}</span>. `;
+            if (rolagem.sucesso) {
+                msg += "<b>JOGADA DE CRAQUE!</b> Avançamos!";
+                feedbackDadoEl.style.borderLeftColor = "#22c55e";
+            } else {
+                msg += "<b>FALHA NA EXECUÇÃO!</b> O adversário antecipou.";
+                feedbackDadoEl.style.borderLeftColor = "#ef4444";
+            }
+            feedbackDadoEl.innerHTML = msg;
+
+            setTimeout(() => {
+                feedbackDadoEl.style.borderLeftColor = "#fbbf24";
+                const proximaCena = rolagem.sucesso ? escolha.destinoSucesso : escolha.destinoFalha;
+                carregarCena(proximaCena);
+            }, 1800);
+
+        }, 600);
+    }
+
+    window.onload = () => carregarCena('inicio');
+</script>
+
+</body>
+</html>
